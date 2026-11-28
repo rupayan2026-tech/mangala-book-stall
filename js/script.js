@@ -322,18 +322,18 @@
     });
 
     const pageUrl = window.location.href;
-    const invitationImage = 'ChatGPT Image Nov 20, 2026, 11_39_27 AM.png';
+    const invitationImage = 'assets/invitation-card.jpg';
     const shareTitle = 'মঙ্গলা বুক স্টল — পাঠ্যপুস্তক ও সহায়িকা বইয়ের বিশ্বস্ত ঠিকানা';
     const shareText = '📚 মঙ্গলা বুক স্টলে আপনাকে আমন্ত্রণ!\nক্লাস ১–১২, উচ্চমাধ্যমিক, কলেজ ও প্রতিযোগিতামূলক পরীক্ষার বই বিশেষ ছাড়ে পাওয়া যায়।\nঠিকানা: বিজয়গঞ্জ বাজার, লক্ষ্মীকান্তপুর (ICICI BANK-এর নিচে)।\n\nওয়েবসাইট দেখুন: ' + pageUrl;
 
     let cachedInviteFile = null;
     function preloadInvitationCard() {
       if (cachedInviteFile) return;
-      fetch(encodeURI(invitationImage), { cache: 'force-cache' })
+      fetch(invitationImage, { cache: 'force-cache' })
         .then(function (r) { return r.ok ? r.blob() : null; })
         .then(function (blob) {
           if (blob) {
-            cachedInviteFile = new File([blob], 'mangala-book-stall-invitation.png', { type: 'image/png' });
+            cachedInviteFile = new File([blob], 'mangala-book-stall-invitation.jpg', { type: 'image/jpeg' });
           }
         })
         .catch(function () {});
