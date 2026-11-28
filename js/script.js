@@ -326,42 +326,29 @@
     const shareTitle = 'মঙ্গলা বুক স্টল — পাঠ্যপুস্তক ও সহায়িকা বইয়ের বিশ্বস্ত ঠিকানা';
     const shareText = '📚 মঙ্গলা বুক স্টলে আপনাকে আমন্ত্রণ!\nক্লাস ১–১২, উচ্চমাধ্যমিক, কলেজ ও প্রতিযোগিতামূলক পরীক্ষার বই বিশেষ ছাড়ে পাওয়া যায়।\nঠিকানা: বিজয়গঞ্জ বাজার, লক্ষ্মীকান্তপুর (ICICI BANK-এর নিচে)।\n\nওয়েবসাইট দেখুন: ' + pageUrl;
 
-    async function shareWithInvitationCard(fallbackFn) {
-      try {
-        const response = await fetch(encodeURI(invitationImage), { cache: 'no-store' });
-        if (!response.ok) throw new Error('Invitation image unavailable');
-        const blob = await response.blob();
-        const file = new File([blob], 'mangala-book-stall-invitation.png', { type: 'image/png' });
-
-        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: shareTitle,
-            text: shareText,
-            files: [file]
-          });
-          return true;
-        }
-      } catch (err) {
-        if (err && err.name === 'AbortError') return true;
-      }
-
-      if (typeof fallbackFn === 'function') {
-        fallbackFn();
-      } else if (navigator.share) {
-        navigator.share({ title: shareTitle, text: shareText, url: pageUrl }).catch(function () {});
-      }
-      return false;
+    let cachedInviteFile = null;
+    function preloadInvitationCard() {
+      if (cachedInviteFile) return;
+      fetch(encodeURI(invitationImage), { cache: 'force-cache' })
+        .then(function (r) { return r.ok ? r.blob() : null; })
+        .then(function (blob) {
+          if (blob) {
+            cachedInviteFile = new File([blob], 'mangala-book-stall-invitation.png', { type: 'image/png' });
+          }
+        })
+        .catch(function () {});
     }
+    preloadInvitationCard();
 
+    // ১. WhatsApp Direct Open
     if (shareWaBtn) {
       shareWaBtn.addEventListener('click', function () {
-        shareWithInvitationCard(function () {
-          const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(shareTitle + '\n' + shareText);
-          window.open(waUrl, '_blank', 'noopener,noreferrer');
-        });
+        const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(shareTitle + '\n' + shareText);
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
       });
     }
 
+    // ২. Facebook Direct Open
     if (shareFbBtn) {
       shareFbBtn.addEventListener('click', function () {
         const fbUrl = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(pageUrl) + '&quote=' + encodeURIComponent(shareTitle);
@@ -369,15 +356,15 @@
       });
     }
 
+    // ৩. Telegram Direct Open
     if (shareTgBtn) {
       shareTgBtn.addEventListener('click', function () {
-        shareWithInvitationCard(function () {
-          const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(pageUrl) + '&text=' + encodeURIComponent(shareTitle + '\n' + shareText);
-          window.open(tgUrl, '_blank', 'noopener,noreferrer');
-        });
+        const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(pageUrl) + '&text=' + encodeURIComponent(shareTitle + '\n' + shareText);
+        window.open(tgUrl, '_blank', 'noopener,noreferrer');
       });
     }
 
+    // ৪. Twitter / X Direct Open
     if (shareXBtn) {
       shareXBtn.addEventListener('click', function () {
         const xUrl = 'https://twitter.com/intent/tweet?url=' + encodeURIComponent(pageUrl) + '&text=' + encodeURIComponent(shareTitle);
@@ -385,6 +372,7 @@
       });
     }
 
+    // ৫. SMS Direct Open
     if (shareSmsBtn) {
       shareSmsBtn.addEventListener('click', function () {
         const smsUrl = 'sms:?body=' + encodeURIComponent(shareTitle + '\n' + pageUrl);
@@ -392,6 +380,7 @@
       });
     }
 
+    // ৬. Email Direct Open
     if (shareEmailBtn) {
       shareEmailBtn.addEventListener('click', function () {
         const mailUrl = 'mailto:?subject=' + encodeURIComponent(shareTitle) + '&body=' + encodeURIComponent(shareText);
@@ -399,12 +388,25 @@
       });
     }
 
+    // ৭. ইনভিটেশন কার্ড ছবি + লিংক একসাথে শেয়ার (Native Share with preloaded image)
     if (shareNativeBtn) {
       shareNativeBtn.addEventListener('click', function () {
-        shareWithInvitationCard(function () {
+        if (cachedInviteFile && navigator.share && navigator.canShare && navigator.canShare({ files: [cachedInviteFile] })) {
+          navigator.share({
+            title: shareTitle,
+            text: shareText,
+            files: [cachedInviteFile]
+          }).catch(function () {});
+        } else if (navigator.share) {
+          navigator.share({
+            title: shareTitle,
+            text: shareText,
+            url: pageUrl
+          }).catch(function () {});
+        } else {
           const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(shareTitle + '\n' + shareText);
           window.open(waUrl, '_blank', 'noopener,noreferrer');
-        });
+        }
       });
     }
 
