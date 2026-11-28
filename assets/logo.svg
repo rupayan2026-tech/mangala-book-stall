@@ -1,1 +1,22 @@
-
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 56" width="280" height="56" role="img" aria-label="মঙ্গলা বুক স্টল লোগো">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd61a"/>
+      <stop offset="100%" stop-color="#d4af37"/>
+    </linearGradient>
+    <linearGradient id="navyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#072c63"/>
+      <stop offset="100%" stop-color="#041738"/>
+    </linearGradient>
+  </defs>
+  <!-- Emblem Circle -->
+  <rect x="2" y="4" width="48" height="48" rx="14" fill="url(#navyGrad)" stroke="url(#goldGrad)" stroke-width="2.2"/>
+  <!-- Sun rays -->
+  <path d="M26 11v4M17 14l2.5 2.5M35 14l-2.5 2.5" stroke="#ffd61a" stroke-width="2" stroke-linecap="round"/>
+  <!-- Open Book -->
+  <path d="M12 24c4.5-2 9.5-1.5 14 2 4.5-3.5 9.5-4 14-2v15c-4.5-1.8-9.5-1.2-14 2-4.5-3.2-9.5-3.8-14-2V24z" fill="#ffffff" stroke="#ffd61a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M26 26v15" stroke="#072c63" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Brand Text -->
+  <text x="60" y="29" font-family="'Noto Sans Bengali', 'Hind Siliguri', sans-serif" font-size="21" font-weight="800" fill="#072c63">মঙ্গলা বুক স্টল</text>
+  <text x="61" y="45" font-family="'Plus Jakarta Sans', 'Noto Sans Bengali', sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#b45309">MANGALA BOOK STALL</text>
+</svg>
