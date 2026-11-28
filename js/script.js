@@ -238,7 +238,6 @@
     const shareXBtn = document.getElementById('shareXBtn');
     const shareSmsBtn = document.getElementById('shareSmsBtn');
     const shareEmailBtn = document.getElementById('shareEmailBtn');
-    const shareCopyBtn = document.getElementById('shareCopyBtn');
     const shareNativeBtn = document.getElementById('shareNativeBtn');
     const toastNotify = document.getElementById('toastNotify');
 
@@ -323,13 +322,43 @@
     });
 
     const pageUrl = window.location.href;
+    const invitationImage = 'ChatGPT Image Nov 20, 2026, 11_39_27 AM.png';
     const shareTitle = 'মঙ্গলা বুক স্টল — পাঠ্যপুস্তক ও সহায়িকা বইয়ের বিশ্বস্ত ঠিকানা';
-    const shareText = 'মঙ্গলা বুক স্টল: ক্লাস ১–১২, উচ্চমাধ্যমিক, কলেজ ও প্রতিযোগিতামূলক পরীক্ষার বই বিশেষ ছাড়ে পাওয়া যায়। ঠিকানা: বিজয়গঞ্জ বাজার, লক্ষ্মীকান্তপুর (ICICI BANK-এর নিচে)।';
+    const shareText = '📚 মঙ্গলা বুক স্টলে আপনাকে আমন্ত্রণ!\nক্লাস ১–১২, উচ্চমাধ্যমিক, কলেজ ও প্রতিযোগিতামূলক পরীক্ষার বই বিশেষ ছাড়ে পাওয়া যায়।\nঠিকানা: বিজয়গঞ্জ বাজার, লক্ষ্মীকান্তপুর (ICICI BANK-এর নিচে)।\n\nওয়েবসাইট দেখুন: ' + pageUrl;
+
+    async function shareWithInvitationCard(fallbackFn) {
+      try {
+        const response = await fetch(encodeURI(invitationImage), { cache: 'no-store' });
+        if (!response.ok) throw new Error('Invitation image unavailable');
+        const blob = await response.blob();
+        const file = new File([blob], 'mangala-book-stall-invitation.png', { type: 'image/png' });
+
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: shareTitle,
+            text: shareText,
+            files: [file]
+          });
+          return true;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return true;
+      }
+
+      if (typeof fallbackFn === 'function') {
+        fallbackFn();
+      } else if (navigator.share) {
+        navigator.share({ title: shareTitle, text: shareText, url: pageUrl }).catch(function () {});
+      }
+      return false;
+    }
 
     if (shareWaBtn) {
       shareWaBtn.addEventListener('click', function () {
-        const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(shareTitle + '\n' + shareText + '\n\nওয়েবসাইট দেখুন: ' + pageUrl);
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
+        shareWithInvitationCard(function () {
+          const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(shareTitle + '\n' + shareText);
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
+        });
       });
     }
 
@@ -342,14 +371,16 @@
 
     if (shareTgBtn) {
       shareTgBtn.addEventListener('click', function () {
-        const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(pageUrl) + '&text=' + encodeURIComponent(shareTitle + '\n' + shareText);
-        window.open(tgUrl, '_blank', 'noopener,noreferrer');
+        shareWithInvitationCard(function () {
+          const tgUrl = 'https://t.me/share/url?url=' + encodeURIComponent(pageUrl) + '&text=' + encodeURIComponent(shareTitle + '\n' + shareText);
+          window.open(tgUrl, '_blank', 'noopener,noreferrer');
+        });
       });
     }
 
     if (shareXBtn) {
       shareXBtn.addEventListener('click', function () {
-        const xUrl = 'https://twitter.com/intent/tweet?url=' + encodeURIComponent(pageUrl) + '&text=' + encodeURIComponent(shareTitle + ' — ' + shareText);
+        const xUrl = 'https://twitter.com/intent/tweet?url=' + encodeURIComponent(pageUrl) + '&text=' + encodeURIComponent(shareTitle);
         window.open(xUrl, '_blank', 'noopener,noreferrer');
       });
     }
@@ -363,56 +394,17 @@
 
     if (shareEmailBtn) {
       shareEmailBtn.addEventListener('click', function () {
-        const mailUrl = 'mailto:?subject=' + encodeURIComponent(shareTitle) + '&body=' + encodeURIComponent(shareText + '\n\nওয়েবসাইট লিংক: ' + pageUrl);
+        const mailUrl = 'mailto:?subject=' + encodeURIComponent(shareTitle) + '&body=' + encodeURIComponent(shareText);
         window.location.href = mailUrl;
       });
     }
 
-    function copyPageLink() {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(pageUrl).then(function () {
-          showToast('✅ ওয়েবসাইটের লিংক কপি করা হয়েছে!');
-        }).catch(function () {
-          copyFallback(pageUrl);
-        });
-      } else {
-        copyFallback(pageUrl);
-      }
-    }
-
-    if (shareCopyBtn) {
-      shareCopyBtn.addEventListener('click', copyPageLink);
-    }
-
-    function copyFallback(text) {
-      const tempInput = document.createElement('input');
-      tempInput.value = text;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      try {
-        document.execCommand('copy');
-        showToast('✅ ওয়েবসাইটের লিংক কপি করা হয়েছে!');
-      } catch (err) {
-        showToast('❌ লিংক কপি করতে ব্যর্থ হয়েছে।');
-      }
-      document.body.removeChild(tempInput);
-    }
-
     if (shareNativeBtn) {
       shareNativeBtn.addEventListener('click', function () {
-        if (navigator.share) {
-          navigator.share({
-            title: shareTitle,
-            text: shareText,
-            url: pageUrl
-          }).catch(function (err) {
-            if (err.name !== 'AbortError') {
-              copyPageLink();
-            }
-          });
-        } else {
-          copyPageLink();
-        }
+        shareWithInvitationCard(function () {
+          const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(shareTitle + '\n' + shareText);
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
+        });
       });
     }
 
